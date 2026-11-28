@@ -1,0 +1,10 @@
+{% extends "reader/base.html" %}
+{% block title %}Not allowed — Buchling{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1>🔒 Not allowed</h1>
+  <p class="lead">{{ message }}</p>
+  <p class="hint">You can still read existing stories and practice your words.</p>
+  <a class="btn big" href="{{ url_for('reader.library') }}">← Back to library</a>
+</section>
+{% endblock %}

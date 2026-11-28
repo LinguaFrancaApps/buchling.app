@@ -1,0 +1,125 @@
+{% extends "reader/base.html" %}
+{% set nav = 'dashboard' %}
+{% block title %}Progress — Buchling{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>Your progress</h1>
+
+  <p class="summary-head">
+    <b>{{ data.stories_completed }}</b> stories completed
+    · <b>{{ data.chapters_read }}</b> chapters completed
+    · <b>{{ data.windows.all.read }}</b> words read
+    · <b>{{ data.words_learned_total }}</b> words learned
+  </p>
+
+  {% if data.total_seen == 0 %}
+  <div class="placement-cta">
+    <p class="lead">👋 New here? Take a quick placement test so Buchling knows which
+      words you already know — then your reading and practice start at the right level.</p>
+    <a class="btn big" href="{{ url_for('reader.placement') }}">Take Placement Test</a>
+  </div>
+  {% else %}
+  <div class="cta-row">
+    <a class="btn big" href="{{ url_for('reader.practice') }}">🎯 Practice your words</a>
+    {% if data.review_pool %}<span class="muted">{{ data.review_pool }} words ready to review</span>{% endif %}
+    <a class="muted" href="{{ url_for('reader.placement') }}">Retake placement</a>
+  </div>
+  {% endif %}
+
+  <div class="tabs" id="window-tabs">
+    <button class="tab on" data-win="all">All Time</button>
+    <button class="tab" data-win="30d">30 Days</button>
+    <button class="tab" data-win="7d">7 Days</button>
+  </div>
+
+  {% for key in ['all', '30d', '7d'] %}
+  <div class="window" data-win="{{ key }}" {% if key != 'all' %}hidden{% endif %}>
+    <div class="stat-grid">
+      <a class="stat tap" href="{{ url_for('reader.words', filter='read') }}">
+        <div class="stat-num">{{ data.windows[key].read }}</div><div class="stat-label">words read ›</div></a>
+      <a class="stat tap" href="{{ url_for('reader.words', filter='learned') }}">
+        <div class="stat-num good">{{ data.windows[key].learned }}</div><div class="stat-label">words learned ›</div></a>
+    </div>
+  </div>
+  {% endfor %}
+
+  <p class="muted" style="margin-top:.4rem">
+    <a href="{{ url_for('reader.words', filter='learning') }}"><b>{{ data.new_words }}</b> words still learning</a>.
+    A word becomes <b>learned</b> after {{ data.known_streak }} positive signals in a row — a clean reading (no look-up)
+    or a correct quiz — and a look-up or wrong answer resets the streak.
+  </p>
+
+  <div class="stat-grid secondary">
+    <div class="stat"><div class="stat-num">{{ data.total_lookups }}</div><div class="stat-label">total look-ups</div></div>
+    <div class="stat"><div class="stat-num">{{ data.total_seen }}</div><div class="stat-label">distinct words met</div></div>
+  </div>
+
+  <h2>Words learned per day <span class="muted">(last 30 days)</span></h2>
+  {% set maxc = (data.series | map(attribute='count') | max) or 1 %}
+  <div class="chart">
+    {% for d in data.series %}
+      <div class="bar-col" title="{{ d.day }}: {{ d.count }}">
+        <div class="bar" style="height: {{ (100 * d.count / maxc)|round(0,'floor') if maxc else 0 }}%"></div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="chart-axis"><span>{{ data.series[0].day[5:] }}</span><span>{{ data.series[-1].day[5:] }}</span></div>
+
+  {% if data.by_level %}
+  <h2>Known words by level</h2>
+  <div class="level-bars">
+    {% for lvl in ['A1','A2','B1','B2','C1'] %}
+      {% set n = data.by_level.get(lvl, 0) %}
+      <div class="level-row">
+        <span class="level-tag">{{ lvl }}</span>
+        <div class="level-track"><span style="width: {{ (100 * n / data.words_known)|round(0,'floor') if data.words_known else 0 }}%"></span></div>
+        <span class="level-count">{{ n }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if data.wrong %}
+  <h2>Words you got wrong <span class="muted">(in practice)</span></h2>
+  <table class="word-table">
+    <thead><tr><th>Word</th><th>Meaning</th><th>Level</th><th>Wrong</th><th>Right</th><th>Looked up</th></tr></thead>
+    <tbody>
+      {% for w in data.wrong %}
+      <tr>
+        <td class="de">{{ w.word }}</td>
+        <td>{{ w.gloss or '—' }}</td>
+        <td><span class="pill tiny">{{ w.level }}</span></td>
+        <td class="num">{{ w.times_wrong }}×</td>
+        <td class="num">{{ w.times_correct }}</td>
+        <td class="num">{{ w.times_looked_up }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <div class="section-head">
+    <h2>Your hardest words <span class="muted">(most looked up)</span></h2>
+    {% if data.hardest|length > 10 %}<a class="browse-link" href="{{ url_for('reader.words', filter='hardest') }}">See all →</a>{% endif %}
+  </div>
+  {% if data.hardest %}
+  <table class="word-table">
+    <thead><tr><th>Word</th><th>Meaning</th><th>Level</th><th>Looked up</th><th>Seen</th></tr></thead>
+    <tbody>
+      {% for w in data.hardest[:10] %}
+      <tr>
+        <td class="de">{{ w.word }}</td>
+        <td>{{ w.gloss or '—' }}</td>
+        <td><span class="pill tiny">{{ w.level }}</span></td>
+        <td class="num">{{ w.times_looked_up }}×</td>
+        <td class="num">{{ w.times_seen }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">Start reading and tap words you don't know — they'll show up here.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>window.READER = {mode:'dashboard'};</script>{% endblock %}

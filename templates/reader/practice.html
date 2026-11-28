@@ -1,0 +1,32 @@
+{% extends "reader/base.html" %}
+{% set nav = 'practice' %}
+{% block title %}Practice — Buchling{% endblock %}
+{% block content %}
+<section class="page narrow" id="practice" data-pool="{{ pool }}">
+  <h1>🎯 Practice</h1>
+  {% if pool %}
+    <div id="practice-modes">
+      <p class="lead">Review your words — pick a mode.</p>
+      <div class="mode-row">
+        <button class="btn big" type="button" data-mode="quiz">📝 Quiz (10)</button>
+        <button class="btn big" type="button" data-mode="flash">🃏 Flashcards (10)</button>
+      </div>
+    </div>
+
+    <div id="practice-area" hidden>
+      <div class="practice-top">
+        <span id="pq-progress" class="muted"></span>
+        <span id="pq-score" class="muted"></span>
+      </div>
+      <div id="pq" class="practice-q"></div>
+    </div>
+
+    <div id="practice-done" class="practice-done" hidden></div>
+  {% else %}
+    <p class="lead">No words to practice yet — read a chapter and tap a few words
+      you don't know, then come back here.</p>
+    <a class="btn big" href="{{ url_for('reader.library') }}">Go read →</a>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>window.READER = {mode:'practice'};</script>{% endblock %}

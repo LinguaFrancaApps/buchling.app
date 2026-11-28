@@ -1,0 +1,35 @@
+{% macro story_card(s, show_delete=False, owned=False) %}
+<article class="story-card" data-id="{{ s.id }}">
+  <a class="story-link" href="{{ url_for('reader.story_page', story_id=s.id) }}">
+    <div class="story-emoji">{{ s.emoji }}</div>
+    <h2>{{ s.title }}</h2>
+    <p class="story-meta">
+      <span class="pill">{{ s.level }}</span>
+      {% if s.open_ended %}<span class="pill serial">serial</span>{% endif %}
+      {# Badge reflects YOUR reading status, not the author's writing status. #}
+      {% set _denom = (s.target_chapters if not s.open_ended else s.chapter_count) or 0 %}
+      {% if owned and _denom and s.chapters_read >= _denom %}
+        <span class="pill done">✓ You've read this</span>
+      {% elif owned and s.chapters_read %}
+        <span class="pill">In progress</span>
+      {% endif %}
+      {% if not owned %}<span class="pill">{{ s.chapter_count }} chapter{{ 's' if s.chapter_count != 1 }}</span>{% endif %}
+    </p>
+    {% if owned %}
+    <p class="progress-line">
+      Chapter {{ s.chapters_read }} / {{ s.target_chapters if not s.open_ended else s.chapter_count }}
+    </p>
+    <div class="progressbar">
+      {% set denom = (s.target_chapters if not s.open_ended else s.chapter_count) or 1 %}
+      <span style="width: {{ (100 * s.chapters_read / denom)|round(0, 'floor') }}%"></span>
+    </div>
+    {% endif %}
+    {% if s.my_rating %}
+    <p class="stars static" aria-label="Rated {{ s.my_rating }} of 5">
+      {% for i in range(5) %}<span class="star {{ 'full' if s.my_rating >= i+1 else ('half' if s.my_rating >= i+0.5 else 'empty') }}">★</span>{% endfor %}
+    </p>
+    {% endif %}
+  </a>
+  {% if show_delete %}<button class="del" title="Delete story" data-del="{{ s.id }}">✕</button>{% endif %}
+</article>
+{% endmacro %}

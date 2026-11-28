@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Suppress the browser's "translate this page?" offer: the whole point of
+       Buchling is reading the original German with click-to-gloss. -->
+  <meta name="google" content="notranslate">
+  <title>{% block title %}Buchling — German Reader{% endblock %}</title>
+  {% include "reader/_og.html" %}
+  {% include "reader/_pwa.html" %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('reader.dashboard') }}" aria-label="Buchling home">
+      <img class="mascot" src="{{ url_for('static', filename='img/buchling.jpeg') }}"
+           alt="Buchling" width="40" height="40" loading="lazy">
+    </a>
+    <nav>
+      <a href="{{ url_for('reader.dashboard') }}" class="{{ 'active' if nav=='dashboard' }}">Home</a>
+      <a href="{{ url_for('reader.library') }}" class="{{ 'active' if nav=='library' }}">Read</a>
+      <a href="{{ url_for('reader.practice') }}" class="{{ 'active' if nav=='practice' }}">Practice</a>
+      <a href="{{ url_for('reader.account') }}" class="{{ 'active' if nav=='account' }}">Account</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <nav class="tabbar">
+    <a href="{{ url_for('reader.dashboard') }}" class="{{ 'on' if nav=='dashboard' }} home-tab" aria-label="Home">
+      <img class="ti ti-logo" src="{{ url_for('static', filename='img/buchling.jpeg') }}" alt="" width="30" height="30"></a>
+    <a href="{{ url_for('reader.library') }}" class="{{ 'on' if nav=='library' }}">
+      <span class="ti">📚</span><span>Read</span></a>
+    <a href="{{ url_for('reader.practice') }}" class="{{ 'on' if nav=='practice' }}">
+      <span class="ti">🎯</span><span>Practice</span></a>
+    <a href="{{ url_for('reader.account') }}" class="{{ 'on' if nav=='account' }}">
+      <span class="ti">👤</span><span>Account</span></a>
+  </nav>
+
+  <script src="{{ url_for('static', filename='js/reader.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends "reader/base.html" %}
+{% block title %}{{ story.title }} — Buchling{% endblock %}
+{% block content %}
+<section class="page">
+  <a class="back" href="{{ url_for('reader.library') }}">← Library</a>
+  <header class="story-head">
+    <div class="story-emoji big">{{ story.emoji }}</div>
+    <div>
+      <h1>{{ story.title }}</h1>
+      <p class="story-meta">
+        <span class="pill">{{ story.level }}</span>
+        {% if story.open_ended %}<span class="pill serial">serial</span>{% endif %}
+        {% if story.completed_at %}<span class="pill done">✓ complete</span>{% endif %}
+        {% if story.genre %}<span class="muted">{{ story.genre }}</span>{% endif %}
+      </p>
+      {% if story.prompt %}<p class="muted">“{{ story.prompt }}”</p>{% endif %}
+      <div class="rating" id="story-rating"
+           data-story="{{ story.id }}"
+           data-rating="{{ my_rating if my_rating is not none else '' }}">
+        <span class="rating-label">Your rating</span>
+        <span class="stars" role="slider" aria-label="Rate this story"></span>
+        <button class="rating-clear" type="button" title="Clear rating" hidden>✕</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" id="story-tabs">
+    <button class="tab on" data-tab="chapters">Chapters</button>
+    <button class="tab" data-tab="keywords">Keywords{% if keywords %} <span class="tab-count">{{ keywords|length }}</span>{% endif %}</button>
+  </div>
+
+  <div class="tab-panel" data-panel="chapters">
+    <div class="chapter-list">
+      {% for c in chapters %}
+      <a class="chapter-row {{ 'read' if c.read_at }}"
+         href="{{ url_for('reader.chapter_page', story_id=story.id, number=c.number) }}">
+        <span class="ch-emoji">{{ c.emoji }}</span>
+        <span class="ch-num">Kapitel {{ c.number }}</span>
+        <span class="ch-title">{{ c.title }}</span>
+        {% if c.read_at %}<span class="ch-check">✓</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+
+    {% set can_continue = story.open_ended or (chapters|length) < story.target_chapters %}
+    {% if is_owner %}
+      {% if can_continue %}
+        <button class="btn big" id="next-chapter" data-story="{{ story.id }}">
+          {% if chapters %}Write next chapter ✍️{% else %}Start reading ✍️{% endif %}
+        </button>
+        <p class="hint" id="gen-hint" hidden>Writing the next chapter…</p>
+      {% else %}
+        <p class="done-note">🎉 This story is complete.</p>
+      {% endif %}
+    {% elif chapters %}
+      {# Reader (non-owner): point them at the first unread chapter, never show
+         generation/"the end" messaging. #}
+      {% set unread = chapters | rejectattr('read_at') | list %}
+      {% set target = unread[0].number if unread else 1 %}
+      <a class="btn big" href="{{ url_for('reader.chapter_page', story_id=story.id, number=target) }}">
+        {% if unread|length == chapters|length %}Start reading →{% elif unread %}Continue reading →{% else %}Read again →{% endif %}
+      </a>
+    {% endif %}
+  </div>
+
+  <div class="tab-panel" data-panel="keywords" hidden>
+    {% if keywords %}
+    <p class="muted">New and tricky words from this story. Tap 🔊 to hear one.</p>
+    <table class="word-table keyword-table">
+      <thead><tr><th>Word</th><th>Meaning</th><th>Level</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for w in keywords %}
+        <tr>
+          <td class="de">{{ w.word }} <span class="kw-say" data-say="{{ w.word }}" title="Say it">🔊</span></td>
+          <td>{{ w.gloss or '—' }}</td>
+          <td><span class="pill tiny">{{ w.level }}</span></td>
+          <td><span class="kw-tag kw-{{ w.category }}">{{ w.category_label }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">No new words to study here — nicely done.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.READER = {mode:'story', storyId:{{ story.id }}};</script>{% endblock %}

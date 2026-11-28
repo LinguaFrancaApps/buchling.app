@@ -1,0 +1,55 @@
+{% extends "reader/base.html" %}
+{% from "reader/_card.html" import story_card %}
+{% set nav = 'library' %}
+{% block title %}Read — Buchling{% endblock %}
+{% block content %}
+<section class="page">
+  <h1>Read</h1>
+
+  <nav class="read-tabs">
+    <a href="{{ url_for('reader.library', tab='continue') }}" class="{{ 'on' if tab=='continue' }}">
+      Continue Reading <span class="cnt">({{ n_cont }})</span></a>
+    <a href="{{ url_for('reader.library', tab='finished') }}" class="{{ 'on' if tab=='finished' }}">
+      Finished <span class="cnt">({{ n_fin }})</span></a>
+    <a href="{{ url_for('reader.library', tab='browse') }}" class="{{ 'on' if tab=='browse' }}">
+      Browse Stories <span class="cnt">({{ n_public }})</span></a>
+    {% if can_create %}<a class="create" href="{{ url_for('reader.new_story_form') }}">+ Create Story</a>{% endif %}
+  </nav>
+
+  {% if tab == 'continue' %}
+    {% if cont or defaults %}
+      <div class="card-grid">
+        {% for s in defaults %}{{ story_card(s, owned=False) }}{% endfor %}
+        {% for s in cont %}{{ story_card(s, show_delete=True, owned=True) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <p class="empty-emoji">🌱</p>
+        {% if can_create %}
+          <p>Nothing in progress yet. Start a public story under <b>Browse</b>, or
+             commission your own — a private German story tuned to the words you know.</p>
+          <a class="btn big" href="{{ url_for('reader.new_story_form') }}">Create a story</a>
+        {% else %}
+          <p>Nothing in progress yet. Open a <b>public</b> story to start reading —
+             your progress and word practice are saved to your account.</p>
+          <a class="btn big" href="{{ url_for('reader.library', tab='browse') }}">Browse stories →</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  {% elif tab == 'browse' %}
+    {% if public %}
+      <div class="card-grid">{% for s in public %}{{ story_card(s) }}{% endfor %}</div>
+    {% else %}
+      <p class="muted">No public stories yet.</p>
+    {% endif %}
+
+  {% else %}
+    {% if fin %}
+      <div class="card-grid">{% for s in fin %}{{ story_card(s, show_delete=True, owned=True) }}{% endfor %}</div>
+    {% else %}
+      <p class="muted">No finished stories yet — they'll collect here once you reach the end.</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+services:
+  web:
+    build: .
+    ports:
+      # Published on the host loopback; Tailscale `serve` proxies to this.
+      - "${WEB_PORT:-5050}:5050"
+    env_file:
+      # Secrets live here, gitignored. CLAUDE_CODE_OAUTH_TOKEN (subscription,
+      # from `claude setup-token`) is the configured path; ANTHROPIC_API_KEY
+      # (Console key) works too. Either is read by the bundled `claude` CLI.
+      - .env
+    environment:
+      - FLASK_SECRET=${FLASK_SECRET:-change-me}
+      # Reader state lives in Postgres (the db service below).
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-lingua}:${POSTGRES_PASSWORD:-dev}@db:5432/${POSTGRES_DB:-linguafranca}
+      # Pin a generation model if you like, e.g. claude-sonnet-5-5. Empty =>
+      # the CLI/subscription default.
+      - WORDGUESS_CLI_MODEL=${WORDGUESS_CLI_MODEL:-}
+      # Live reload: watch files and auto-restart (no interactive debugger), and
+      # re-render templates/static on each request. Code comes from the bind
+      # mount below, so edits apply without `--build`.
+      - WORDGUESS_RELOAD=${WORDGUESS_RELOAD:-1}
+      - PYTHONDONTWRITEBYTECODE=1
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      # Source bind-mount so the running app reflects the working tree live.
+      - ./:/app
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-lingua}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-dev}
+      - POSTGRES_DB=${POSTGRES_DB:-linguafranca}
+    volumes:
+      # Durable store, survives rebuilds.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lingua} -d ${POSTGRES_DB:-linguafranca}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}

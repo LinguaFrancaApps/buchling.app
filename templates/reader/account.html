@@ -1,0 +1,24 @@
+{% extends "reader/base.html" %}
+{% set nav = 'account' %}
+{% block title %}Account — Buchling{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1>Account</h1>
+
+  <p class="lead">Signed in as <b>{{ username }}</b>{% if github %}
+    <span class="muted">(GitHub)</span>{% endif %}.</p>
+
+  {% if can_create %}
+    <p class="muted">✓ You can create stories and generate chapters.</p>
+    <p><a class="btn big" href="{{ url_for('reader.new_story_form') }}">+ New story</a></p>
+  {% else %}
+    <p class="muted">You can read public stories and practice your words. Creating
+      your own stories is limited to allowlisted accounts — ask Mek to add your
+      GitHub username.</p>
+    <p><a class="btn big" href="{{ url_for('reader.library', tab='browse') }}">Browse stories →</a></p>
+  {% endif %}
+
+  <hr class="rule">
+  <p><a class="btn ghost" href="{{ url_for('reader.logout') }}">Sign out</a></p>
+</section>
+{% endblock %}

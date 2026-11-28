@@ -1,0 +1,45 @@
+{% extends "reader/base.html" %}
+{% set nav = 'dashboard' %}
+{% block title %}{{ title }} — Buchling{% endblock %}
+{% block content %}
+<section class="page">
+  <p><a class="back" href="{{ url_for('reader.dashboard') }}">← Progress</a></p>
+  <h1>{{ title }} <span class="muted">({{ total }})</span></h1>
+
+  <nav class="read-tabs">
+    {% for k, label in [('read','Read'), ('learning','Learning'), ('learned','Learned'), ('hardest','Hardest')] %}
+      <a href="{{ url_for('reader.words', filter=k) }}" class="{{ 'on' if kind==k }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if rows %}
+  <table class="word-table">
+    <thead><tr><th>Word</th><th>Meaning</th><th>Level</th><th>Seen</th><th>Looked up</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for w in rows %}
+      <tr>
+        <td class="de">{{ w.word }}</td>
+        <td>{{ w.gloss or '—' }}</td>
+        <td><span class="pill tiny">{{ w.level }}</span></td>
+        <td class="num">{{ w.times_seen }}</td>
+        <td class="num">{{ w.times_looked_up }}</td>
+        <td>{% if w.known %}<span class="kw-tag kw-learning" style="background:#d9f0e2;color:#1d6b40">known</span>
+            {% else %}<span class="muted">{{ w.clean_streak }}/{{ known_streak if known_streak else 3 }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if pages > 1 %}
+  <div class="pager-nav">
+    {% if page > 1 %}<a class="btn ghost" href="{{ url_for('reader.words', filter=kind, page=page-1) }}">‹ Prev</a>{% endif %}
+    <span class="muted">Page {{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a class="btn ghost" href="{{ url_for('reader.words', filter=kind, page=page+1) }}">Next ›</a>{% endif %}
+  </div>
+  {% endif %}
+
+  {% else %}
+    <p class="muted">No words here yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

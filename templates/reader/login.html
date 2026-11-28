@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buchling — Learn German by reading</title>
+  {% include "reader/_og.html" %}
+  {% include "reader/_pwa.html" %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+</head>
+<body>
+  <main class="login-main">
+    <section class="page narrow" style="text-align:center">
+      <p>
+        <img class="mascot big" src="{{ url_for('static', filename='img/buchling.jpeg') }}"
+             alt="Buchling" width="280" height="280">
+      </p>
+      <p class="lead tagline">Learn German by reading short stories</p>
+
+      {% if error %}<p class="hint" style="color:#c0392b">{{ error }}</p>{% endif %}
+
+      {% if github_url %}
+      <div class="hero-cta">
+        <a class="btn big" href="{{ github_url }}">Sign in with GitHub</a>
+        <a class="learn-more" href="#learn-more">Learn more <span aria-hidden="true">↓</span></a>
+      </div>
+      {% else %}
+      <form class="form" method="post" action="{{ url_for('reader.login') }}">
+        <input type="hidden" name="next" value="{{ next or '' }}">
+        <label>
+          Email
+          <input type="email" name="email" autocomplete="username"
+                 placeholder="you@example.com" required autofocus>
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <div class="hero-cta">
+          <button type="submit" class="btn big">Sign in</button>
+          <a class="learn-more" href="#learn-more">Learn more <span aria-hidden="true">↓</span></a>
+        </div>
+      </form>
+      {% endif %}
+
+      <p><button id="install-app" class="btn ghost" type="button" hidden>📲 Install app</button></p>
+      <p id="ios-install" class="hint" hidden></p>
+
+      <p class="hero-links">
+        <a href="https://github.com/mekarpeles/wordguess.app">Source on GitHub</a>
+        <span>·</span>
+        <a class="sponsor-link" href="https://github.com/sponsors/LinguaFrancaApps"><span class="heart">♥</span> <span class="txt">Please Sponsor $5</span></a>
+      </p>
+    </section>
+  </main>
+
+  <section class="landing" id="learn-more">
+    <h2>How it works</h2>
+    <p class="landing-sub">A free, open-source German reading app with stories that increase
+       in difficulty, based on your individual progress.</p>
+
+    <div class="shots">
+      <figure>
+        <img src="{{ url_for('static', filename='docs/02-reader-gloss.png') }}"
+             alt="Reading a German chapter; tapping a word shows its translation" loading="lazy">
+        <figcaption>Tap any word for an instant gloss — every tap is tracked.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ url_for('static', filename='docs/03-dashboard.png') }}"
+             alt="Progress dashboard with words read and learned" loading="lazy">
+        <figcaption>Watch your vocabulary grow — words you've learned, by day and by level.</figcaption>
+      </figure>
+      <figure>
+        <img src="{{ url_for('static', filename='docs/01-library.png') }}"
+             alt="The story library with progress on each card" loading="lazy">
+        <figcaption>Pick a story from the public library, or commission your own.</figcaption>
+      </figure>
+    </div>
+
+    <footer class="site-footer">
+      <p>Free &amp; open source · non-commercial · <a href="https://github.com/mekarpeles/wordguess.app">GitHub</a> ·
+         <a href="https://github.com/sponsors/LinguaFrancaApps">Sponsor</a> ·
+         <a href="mailto:hi@mek.fyi">hi@mek.fyi</a></p>
+      <p class="muted">$300/yr covers our server, domain &amp; AI tokens. Thank you for helping keep Buchling free.</p>
+    </footer>
+  </section>
+</body>
+</html>

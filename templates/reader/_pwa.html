@@ -1,0 +1,66 @@
+{# Installable PWA: manifest, theme, iOS home-screen support, SW registration. #}
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#b5542b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Buchling">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+<script>
+if ('serviceWorker' in navigator) { addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); }); }
+// Install affordance (#install-app on the login page).
+(function () {
+  var deferred = null, btn, hint;
+  function standalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+  function isIOS() { return /iphone|ipad|ipod/i.test(window.navigator.userAgent); }
+  function setHint() {
+    if (!hint) return;
+    hint.textContent = isIOS()
+      ? 'On iPhone/iPad: tap the Share button, then “Add to Home Screen”.'
+      : 'If no prompt appears (already installed, Firefox, or not yet eligible), use the install icon in the address bar, or the browser menu → “Install app”.';
+  }
+  // Web pages can't launch an installed app on tap (no such API), so once it's
+  // installed we explain where to open it instead of pretending to launch it.
+  function openHint() {
+    return isIOS()
+      ? 'Installed! Open Buchling from your Home Screen.'
+      : 'Installed! Open Buchling from your app launcher, Dock, or Start menu — on desktop it may have opened in its own window already.';
+  }
+  function markInstalled() {
+    deferred = null;
+    if (btn) { btn.textContent = '✓ Installed — how to open'; btn.disabled = false; }
+    if (hint) { hint.hidden = false; hint.textContent = openHint(); }
+  }
+  // Chrome/Edge fire this when the PWA is installable; stash it for the button.
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferred = e;
+    if (btn) { btn.hidden = false; btn.disabled = false; btn.textContent = '📲 Install app'; }
+  });
+  window.addEventListener('appinstalled', markInstalled);
+  document.addEventListener('DOMContentLoaded', function () {
+    btn = document.getElementById('install-app');
+    hint = document.getElementById('ios-install');
+    if (!btn) return;
+    // Already running inside the installed app? Nothing to install or open.
+    if (standalone()) { btn.hidden = true; if (hint) hint.hidden = true; return; }
+    btn.hidden = false; btn.textContent = '📲 Install app'; setHint();
+    // Best-effort: if the browser can tell us the app is already installed,
+    // show the "how to open" state up front (not available on every browser).
+    if (navigator.getInstalledRelatedApps) {
+      navigator.getInstalledRelatedApps().then(function (apps) {
+        // Never suppress a live install offer on a false positive.
+        if (apps && apps.length && !deferred) markInstalled();
+      }).catch(function () {});
+    }
+    btn.addEventListener('click', async function () {
+      if (deferred) {                  // installable now -> fire the native prompt
+        deferred.prompt();
+        try { await deferred.userChoice; } catch (e) {}
+        deferred = null;
+        return;
+      }
+      if (hint) hint.hidden = false;   // installed already, or no prompt -> show how-to
+    });
+  });
+})();
+</script>

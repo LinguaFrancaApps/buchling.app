@@ -1,0 +1,53 @@
+{% extends "reader/base.html" %}
+{% set nav = 'new' %}
+{% block title %}New story — Buchling{% endblock %}
+{% block content %}
+<section class="page narrow">
+  <h1>Create a story</h1>
+  <p class="lead">Describe what you'd like to read. Buchling writes it in German,
+     tuned to your level, one chapter at a time.</p>
+
+  <form id="new-story" class="form">
+    <label>
+      What should the story be about?
+      <textarea name="prompt" rows="3" placeholder="e.g. A detective in Berlin who can talk to cats"></textarea>
+    </label>
+
+    <label>
+      Genre / vibe
+      <div class="chips" data-field="genre">
+        {% for g in ['adventure','mystery','fantasy','romance','scifi','fairytale','comedy','slice of life'] %}
+          <button type="button" class="chip" data-value="{{ g }}">{{ g }}</button>
+        {% endfor %}
+      </div>
+      <input type="hidden" name="genre">
+    </label>
+
+    <div class="row">
+      <label class="half">
+        Starting level
+        <select name="level">
+          <option value="A1" selected>A1 — absolute beginner</option>
+          <option value="A2">A2 — elementary</option>
+          <option value="B1">B1 — intermediate</option>
+          <option value="B2">B2 — upper intermediate</option>
+          <option value="C1">C1 — advanced</option>
+        </select>
+      </label>
+      <label class="half">
+        Chapters
+        <input type="number" name="target_chapters" value="5" min="1" max="50">
+      </label>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="open_ended">
+      <span>Open-ended serial (keep writing past the chapter count)</span>
+    </label>
+
+    <button type="submit" class="btn big">Write chapter 1 ✍️</button>
+    <p class="hint" id="new-hint" hidden>Writing your story… this takes a few seconds.</p>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.READER = {mode:'new'};</script>{% endblock %}

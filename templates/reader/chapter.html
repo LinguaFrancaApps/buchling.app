@@ -1,0 +1,81 @@
+{% extends "reader/base.html" %}
+{% block title %}{{ chapter.title }} — {{ story.title }}{% endblock %}
+{% block content %}
+<section class="reader-shell" id="reader"
+         data-chapter-id="{{ chapter.id }}"
+         data-story-id="{{ story.id }}"
+         data-number="{{ number }}"
+         data-has-next="{{ 'yes' if has_next else 'no' }}"
+         data-next-url="{{ url_for('reader.chapter_page', story_id=story.id, number=number+1) }}"
+         data-story-url="{{ url_for('reader.story_page', story_id=story.id) }}">
+
+  <div class="reader-top">
+    <a class="back" href="{{ url_for('reader.story_page', story_id=story.id) }}">← {{ story.title }}</a>
+    <div class="reader-tools">
+      <span class="ch-indicator">{{ chapter.emoji }} Kapitel {{ number }} / {{ total }}</span>
+      <button id="tts-toggle" class="icon-btn" title="Read aloud">🔊</button>
+      <button id="font-smaller" class="icon-btn" title="Smaller text">A−</button>
+      <button id="font-bigger" class="icon-btn" title="Larger text">A+</button>
+    </div>
+  </div>
+
+  <h1 class="chapter-title" lang="de" translate="no">{{ chapter.emoji }} {{ chapter.title }}</h1>
+  {% if not chapter.body.ai %}
+    <p class="offline-note">✎ offline draft — set <code>ANTHROPIC_API_KEY</code> for AI-written chapters</p>
+  {% endif %}
+
+  <div id="pages" class="pages"><!-- paginated by reader.js --></div>
+
+  <div class="pager">
+    <button id="prev-page" class="btn ghost">‹ Back</button>
+    <span id="page-dots" class="dots"></span>
+    <button id="next-page" class="btn ghost">Next ›</button>
+  </div>
+
+  <!-- End-of-chapter panel: quiz + feedback, revealed on the last page -->
+  <div id="endcard" class="endcard" hidden>
+    <div id="quiz" class="quiz"></div>
+
+    <form id="feedback" class="feedback">
+      <h3>How was this chapter?</h3>
+      <div class="fb-group" data-field="difficulty">
+        <span class="fb-label">Difficulty</span>
+        <button type="button" data-value="too_easy">Too easy</button>
+        <button type="button" data-value="just_right">Just right</button>
+        <button type="button" data-value="too_hard">Too hard</button>
+      </div>
+      <div class="fb-group" data-field="entertaining">
+        <span class="fb-label">Entertaining?</span>
+        <button type="button" data-value="up">👍</button>
+        <button type="button" data-value="ok">👌</button>
+        <button type="button" data-value="down">👎</button>
+      </div>
+      <label class="fb-text">Spot a mistake? (optional)
+        <input type="text" name="mistakes" placeholder="e.g. 'Hund' should be capitalised">
+      </label>
+      <label class="fb-text">Anything else? (optional)
+        <input type="text" name="note" placeholder="Loved the twist!">
+      </label>
+      <p class="fb-saved" id="fb-saved" hidden>Saved ✓</p>
+    </form>
+
+    <div class="end-actions">
+      {% if has_next %}
+        <button id="go-next" class="btn big">Next chapter ›</button>
+      {% else %}
+        <a class="btn big" href="{{ url_for('reader.story_page', story_id=story.id) }}">
+          🎉 Finish story</a>
+      {% endif %}
+    </div>
+    <div class="end-links">
+      <a href="{{ url_for('reader.practice') }}">🎯 Practice your words</a>
+      <a href="{{ url_for('reader.dashboard') }}">📊 See your progress</a>
+    </div>
+  </div>
+
+  <div id="gloss-pop" class="gloss-pop" hidden></div>
+
+  <script id="chapter-data" type="application/json">{{ chapter.body | tojson }}</script>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.READER = {mode:'chapter'};</script>{% endblock %}

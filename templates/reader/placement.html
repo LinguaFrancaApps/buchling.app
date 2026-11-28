@@ -1,0 +1,33 @@
+{% extends "reader/base.html" %}
+{% set nav = 'dashboard' %}
+{% block title %}Placement test — Buchling{% endblock %}
+{% block content %}
+<section class="page narrow" id="placement">
+  <p><a class="back" href="{{ url_for('reader.dashboard') }}">← Home</a></p>
+  <h1>Placement test</h1>
+
+  <div id="pl-level">
+    <p class="lead">What's your German level? Pick the highest that fits — we'll
+      check a few words to tune what you read.</p>
+    <div class="pl-levels">
+      {% for lv in levels %}
+        <button class="btn level-pick" type="button" data-level="{{ lv }}">{{ lv }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div id="pl-select" hidden>
+    <p class="lead">Tap the words you already know.</p>
+    <div id="pl-words" class="pl-grid"></div>
+    <button id="pl-continue" class="btn big" type="button">Continue ›</button>
+  </div>
+
+  <div id="pl-quiz" hidden>
+    <div class="practice-top"><span id="pl-progress" class="muted"></span></div>
+    <div id="pl-q" class="practice-q"></div>
+  </div>
+
+  <div id="pl-done" class="practice-done" hidden></div>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.READER = {mode:'placement'};</script>{% endblock %}
